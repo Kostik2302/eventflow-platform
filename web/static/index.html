@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b10">
+  <title>Eventflow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+  <header>
+    <a class="brand" href="/"><span class="mark">E</span><span>eventflow</span></a>
+    <div class="status"><span></span>All systems operational</div>
+    <button id="refresh" type="button">Refresh data</button>
+  </header>
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">REAL-TIME EVENT INTELLIGENCE</div>
+        <h1>Every signal.<br><em>One clear story.</em></h1>
+      </div>
+      <p>Distributed event ingestion and analytics built for reliable, observable workloads at scale.</p>
+    </section>
+    <section class="metrics">
+      <article><label>Events · 24h</label><strong id="total">—</strong><small>processed events</small></article>
+      <article><label>Unique users</label><strong id="users">—</strong><small>active identities</small></article>
+      <article><label>Throughput</label><strong id="rate">—</strong><small>events per hour</small></article>
+      <article><label>Pipeline</label><strong class="healthy">Healthy</strong><small>Kafka → PostgreSQL</small></article>
+    </section>
+    <section class="grid">
+      <article class="panel chart-panel">
+        <div class="panel-head"><div><span>EVENT VOLUME</span><h2>Activity over time</h2></div><div class="legend"><i></i>Events</div></div>
+        <div id="chart" class="chart"><div class="empty">Waiting for event data</div></div>
+      </article>
+      <article class="panel types-panel">
+        <div class="panel-head"><div><span>BREAKDOWN</span><h2>Top event types</h2></div></div>
+        <div id="types" class="types"><div class="empty">No types recorded</div></div>
+      </article>
+    </section>
+    <section class="panel events-panel">
+      <div class="panel-head"><div><span>LIVE STREAM</span><h2>Recent events</h2></div><div class="pulse"><i></i>Live</div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Event</th><th>User</th><th>Source</th><th>Properties</th><th>Time</th></tr></thead>
+          <tbody id="events"><tr><td colspan="5" class="empty">No events processed yet</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <footer><span>Eventflow distributed analytics platform</span><span>Go · Kafka · PostgreSQL · Redis</span></footer>
+  <script src="/app.js"></script>
+</body>
+</html>

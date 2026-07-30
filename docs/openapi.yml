@@ -1,0 +1,156 @@
+openapi: 3.1.0
+info:
+  title: Eventflow API
+  version: 1.0.0
+  description: Distributed event ingestion and real-time analytics API
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/v1/events:
+    post:
+      operationId: ingestEvent
+      summary: Publish an event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventInput"
+      responses:
+        "202":
+          description: Event accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    const: accepted
+                  event:
+                    $ref: "#/components/schemas/Event"
+        "422":
+          $ref: "#/components/responses/Error"
+        "503":
+          $ref: "#/components/responses/Error"
+  /api/v1/analytics/summary:
+    get:
+      operationId: getSummary
+      summary: Get event analytics
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: Aggregated event analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Summary"
+  /api/v1/events/recent:
+    get:
+      operationId: recentEvents
+      summary: Get recently processed events
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: Recent events
+  /health/live:
+    get:
+      operationId: liveness
+      responses:
+        "200":
+          description: Service is alive
+  /health/ready:
+    get:
+      operationId: readiness
+      responses:
+        "200":
+          description: Service is ready
+        "503":
+          description: A dependency is unavailable
+components:
+  schemas:
+    EventInput:
+      type: object
+      required: [user_id, type]
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+        type:
+          type: string
+          maxLength: 80
+        source:
+          type: string
+          maxLength: 80
+        occurred_at:
+          type: string
+          format: date-time
+        properties:
+          type: object
+          additionalProperties: true
+    Event:
+      allOf:
+        - $ref: "#/components/schemas/EventInput"
+        - type: object
+          required: [id, occurred_at]
+    Summary:
+      type: object
+      required: [total_events, unique_users, event_types, timeline]
+      properties:
+        total_events:
+          type: integer
+        unique_users:
+          type: integer
+        event_types:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+              count:
+                type: integer
+        timeline:
+          type: array
+          items:
+            type: object
+            properties:
+              bucket:
+                type: string
+                format: date-time
+              count:
+                type: integer
+  responses:
+    Error:
+      description: Request failed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  message:
+                    type: string
